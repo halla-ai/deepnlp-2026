@@ -1,0 +1,49 @@
+{
+  "pipeline_source": "def pipeline(query, config, retrieval):\n    if \"행정시\" not in query:\n        return {\"text\":\"판단 보류\", \"count\":None, \"error\":\"unsupported_input\"}\n    names = retrieval[\"names\"]\n    count = len(names) + (1 if config[\"model_version\"] == \"rule-v2\" else 0)\n    text = \", \".join(names)\n    if config[\"prompt_version\"] == \"prompt-v1\":\n        text += f\", {count}곳\"\n    return {\"text\":text, \"count\":count if config[\"prompt_version\"] == \"prompt-v1\" else None, \"error\":None}\n",
+  "retrieval": {
+    "version": "jeju-authored-v1",
+    "source_oldid": 42464087,
+    "names": [
+      "제주시",
+      "서귀포시"
+    ]
+  },
+  "configs": {
+    "baseline": {
+      "model_version": "rule-v1",
+      "prompt_version": "prompt-v1"
+    },
+    "prompt-change": {
+      "model_version": "rule-v1",
+      "prompt_version": "prompt-v2"
+    },
+    "model-change": {
+      "model_version": "rule-v2",
+      "prompt_version": "prompt-v1"
+    }
+  },
+  "fixtures": {
+    "F1": {
+      "query": "제주 두 도시의 총 개수는?",
+      "query_version": "authored-q-v1",
+      "config_id": "baseline",
+      "expected_count": 2,
+      "path": "input_shift"
+    },
+    "F2": {
+      "query": "제주의 행정시는 몇 곳?",
+      "query_version": "authored-q-v1",
+      "config_id": "prompt-change",
+      "expected_count": 2,
+      "path": "prompt_revision"
+    },
+    "F3": {
+      "query": "제주의 행정시는 몇 곳?",
+      "query_version": "authored-q-v1",
+      "config_id": "model-change",
+      "expected_count": 2,
+      "path": "model_revision"
+    }
+  },
+  "source": "https://ko.wikipedia.org/w/index.php?oldid=42464087"
+}
